@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет студента</title>
+    <style>
+        /* --- CSS (Lab 3, 4, 5) --- */
+        
+        /* Сброс стилей и box-sizing (Lab 3) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Шрифты из Lab 3 */
+            background-color: #f4f4f9;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Экран входа (Flexbox центрированиеґ Lab 5) --- */
+        #loginScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(#006699, #eee); /* Градиент из Lab 5 */
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            width: 300px;
+            text-align: center;
+        }
+
+        /* --- Стили Формы (Lab 6) --- */
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        input[type="submit"], button {
+            background-color: #006699;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        input[type="submit"]:hover, button:hover {
+            background-color: #004466; /* Hover эффект Lab 4 */
+        }
+
+        /* --- Основной экран (Скрыт по умолчанию) --- */
+        #dashboard {
+            display: none; /* JS будет менять это свойство */
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #006699;
+        }
+
+        /* --- Таблица (Lab 5 - colspan/rowspan) --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #222;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #ccc;
+            font-weight: bold;
+        }
+
+        /* Псевдокласс (Lab 9) - каждая вторая строка */
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        /* Эффект наведения на строку (Lab 5) */
+        tr:hover {
+            background-color: #ddd;
+        }
+
+        /* --- Блок задач и информации --- */
+        .section-block {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        /* Класс для JS манипуляций */
+        .highlight {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="login-box">
+            <h2>Вход</h2>
+            <form id="loginForm">
+                <input type="text" id="username" placeholder="Имя студента" required>
+                <input type="password" id="password" placeholder="Пароль (123)" required>
+                <input type="submit" value="Войти">
+            </form>
+            <p id="errorMsg" style="color:red; margin-top:10px;"></p>
+        </div>
+    </div>
+
+    <div id="dashboard">
+        <header>
+            <h1 id="welcomeText">Привет!</h1>
+            <button onclick="logout()" style="width: auto; background-color: #d9534f;">Выйти</button>
+        </header>
+
+        <div class="section-block" id="dayBlock">
+            <h3>Информация о дне:</h3>
+            <p id="dateInfo">Загрузка...</p>
+        </div>
+
+        <div class="section-block">
+            <h3>Мое Расписание</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>День</th>
+                        <th>Время</th>
+                        <th>Предмет</th>
+                        <th>Аудитория</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td rowspan="2">Понедельник</td> <td>08:00</td>
+                        <td>Веб-дизайн</td>
+                        <td>301</td>
+                    </tr>
+                    <tr>
+                        <td>10:00</td>
+                        <td colspan="2">Окно (Свободное время)</td> </tr>
+                    <tr>
+                        <td>Вторник</td>
+                        <td>12:00</td>
+                        <td>JavaScript</td>
+                        <td>Lab 2</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-block">
+            <button id="toggleBtn" style="margin-bottom: 10px;">Показать/Скрыть подсказку</button>
+            <div id="hintText" style="display: none;">
+                <p><i>Это секретная информация для подготовки к экзамену: учите селекторы и события!</i></p>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <h3>Список задач (To-Do)</h3>
+            <input type="text" id="taskInput" placeholder="Новая задача..." style="width: 70%;">
+            <button onclick="addTask()" style="width: 25%;">Добавить</button>
+            <ul id="taskList" style="margin-top: 20px; padding-left: 20px;">
+                <li>Подготовиться к тесту</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT (Lab 8, 9, 10) ---
+
+        // 1. ОБРАБОТКА ФОРМЫ (Lab 6 + Lab 10 preventDefault)
+        const loginForm = document.getElementById('loginForm');
+        
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // Остановить перезагрузку страницы!
+
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const error = document.getElementById('errorMsg');
+
+            // Простая валидация
+            if(pass === "123") {
+                // Скрываем вход, показываем кабинет (Манипуляция стилями Lab 9)
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                
+                // Меняем текст приветствия (innerHTML)
+                document.getElementById('welcomeText').innerText = "Привет, " + user + "!";
+                
+                // Запускаем функцию проверки дня недели
+                checkDay();
+            } else {
+                error.innerText = "Неверный пароль! Попробуйте 123";
+            }
+        });
+
+        // 2. РАБОТА С ДАТОЙ (Как в Lab 10 Task 6)
+        function checkDay() {
+            const date = new Date();
+            const day = date.getDay(); // 0 = Воскресенье, 1 = Понедельник...
+            const infoBlock = document.getElementById('dayBlock');
+            const infoText = document.getElementById('dateInfo');
+
+            if (day === 5) { // Пятница
+                infoText.innerText = "Ура! Сегодня пятница!";
+                infoBlock.style.backgroundColor = "#d4edda"; // Зеленоватый
+            } else if (day === 6 || day === 0) { // Выходные
+                infoText.innerText = "Выходной день. Отдыхай.";
+                infoBlock.style.backgroundColor = "#fff3cd"; // Желтоватый
+            } else {
+                infoText.innerText = "Рабочий день. За работу!";
+            }
+        }
+
+        // 3. СКРЫТЬ/ПОКАЗАТЬ ЭЛЕМЕНТ (Lab 10 Task 1)
+        const toggleBtn = document.getElementById('toggleBtn');
+        toggleBtn.addEventListener('click', function() {
+            const hint = document.getElementById('hintText');
+            // Проверка текущего стиля
+            if (hint.style.display === "none") {
+                hint.style.display = "block";
+            } else {
+                hint.style.display = "none";
+            }
+        });
+
+        // 4. ДОБАВЛЕНИЕ ЭЛЕМЕНТОВ (Lab 9 Task 5)
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const list = document.getElementById('taskList');
+            
+            if (input.value !== "") {
+                // Создаем новый элемент li
+                const newItem = document.createElement("li");
+                
+                // Добавляем текст
+                newItem.innerText = input.value;
+                
+                // Добавляем событие: при клике задача становится выполненной (зачеркнутой)
+                newItem.addEventListener('click', function() {
+                    // Переключение класса (toggle)
+                    if (this.style.textDecoration === "line-through") {
+                        this.style.textDecoration = "none";
+                    } else {
+                        this.style.textDecoration = "line-through";
+                        this.style.color = "gray";
+                    }
+                });
+
+                // Добавляем в список
+                list.appendChild(newItem);
+                
+                // Очищаем поле ввода
+                input.value = "";
+            } else {
+                alert("Введите текст задачи!"); // (Lab 8)
+            }
+        }
+
+        // Функция выхода
+        function logout() {
+            location.reload(); // Перезагрузка страницы
+        }
+    </script>
+</body>
+</html>
